@@ -26,31 +26,4 @@ body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  user-select: none;
-}
-
-/* Top Header Bar */
-.topbar {
-  height: 58px;
-  background: var(--bg-rail);
-  border-bottom: 1px solid var(--border);
-  padding: 0 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  z-index: 20;
-}
-
-.topbar-left,
-.topbar-right,
-.top-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap
+  overflow
