@@ -56,7 +56,7 @@ const BACKGROUNDS = [
   }
 ];
 
-// Curated Templates matching the left sidebar cards
+// Curated Templates for the Left Sidebar
 const TEMPLATES = [
   {
     id: "tpl-1",
@@ -246,7 +246,7 @@ function renderTemplates() {
 }
 
 function renderBackgroundTiles() {
-  const tilesHtml = BACKGROUNDS.map((bg) => {
+  $("bgPresetGrid").innerHTML = BACKGROUNDS.map((bg) => {
     const grad = `radial-gradient(circle at 30% 30%, ${bg.blobs[0].color}, ${bg.base})`;
     const active = bg.id === state.bgId && !state.uploadedImage ? "active" : "";
     return `
@@ -255,8 +255,6 @@ function renderBackgroundTiles() {
       </div>
     `;
   }).join("");
-
-  $("bgPresetGrid").innerHTML = tilesHtml;
 
   $("quickBgSwatches").innerHTML = BACKGROUNDS.map((bg) => {
     const active = bg.id === state.bgId ? "active" : "";
@@ -281,6 +279,10 @@ function syncControlsFromState() {
   $("textShadowToggle").checked = state.textShadow;
   $("zoomSlider").value = state.zoom;
   $("zoomPercent").textContent = `${state.zoom}%`;
+
+  document.querySelectorAll("#ratioGroup .ratio-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.ratio === state.ratio);
+  });
 
   document.querySelectorAll("#alignButtons .align-btn").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.align === state.align);
@@ -387,31 +389,13 @@ function bindEvents() {
     $(`insp-${tab.dataset.insp}`).classList.add("active");
   });
 
-  // Topbar Dropdowns
-  $("fileMenuBtn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    $("fileMenu").classList.toggle("hidden");
-    $("resizeMenu").classList.add("hidden");
-  });
-
-  $("resizeMenuBtn").addEventListener("click", (e) => {
-    e.stopPropagation();
-    $("resizeMenu").classList.toggle("hidden");
-    $("fileMenu").classList.add("hidden");
-  });
-
-  document.addEventListener("click", () => {
-    $("fileMenu").classList.add("hidden");
-    $("resizeMenu").classList.add("hidden");
-  });
-
-  // Ratio Selection
-  $("resizeMenu").addEventListener("click", (e) => {
-    const btn = e.target.closest(".ratio-option");
+  // Separate Ratio Buttons (1:1, 4:5, 9:16)
+  $("ratioGroup").addEventListener("click", (e) => {
+    const btn = e.target.closest(".ratio-btn");
     if (!btn) return;
     snapshotHistory();
     state.ratio = btn.dataset.ratio;
-    document.querySelectorAll(".ratio-option").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll("#ratioGroup .ratio-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     renderCanvas();
   });
@@ -423,6 +407,7 @@ function bindEvents() {
     state = JSON.parse(undoStack.pop());
     updateHistoryButtons();
     syncControlsFromState();
+    renderBackgroundTiles();
     renderCanvas();
   });
 
@@ -432,6 +417,7 @@ function bindEvents() {
     state = JSON.parse(redoStack.pop());
     updateHistoryButtons();
     syncControlsFromState();
+    renderBackgroundTiles();
     renderCanvas();
   });
 
@@ -691,7 +677,7 @@ function bindEvents() {
     renderCanvas();
   });
 
-  // Projects Save / Load & New Canvas
+  // Separate + New Button
   $("newDesignBtn").addEventListener("click", () => {
     snapshotHistory();
     state.quote = "Write your story...";
@@ -699,9 +685,11 @@ function bindEvents() {
     state.author = "";
     state.uploadedImage = null;
     syncControlsFromState();
+    renderBackgroundTiles();
     renderCanvas();
   });
 
+  // Separate Save Button & Projects Drawer Save
   const saveCurrentProject = () => {
     const saved = JSON.parse(localStorage.getItem("kalacanvas_projects") || "[]");
     saved.unshift({
@@ -728,16 +716,13 @@ function bindEvents() {
     $("previewModal").classList.add("hidden");
   });
 
-  const downloadPNG = async () => {
+  $("exportBtn").addEventListener("click", async () => {
     const dataUrl = await renderHighResDataURL();
     const link = document.createElement("a");
     link.download = `kalacanvas-${Date.now()}.png`;
     link.href = dataUrl;
     link.click();
-  };
-
-  $("exportBtn").addEventListener("click", downloadPNG);
-  $("exportBtnMenu").addEventListener("click", downloadPNG);
+  });
 }
 
 function renderSavedProjects() {
@@ -770,7 +755,28 @@ function renderSavedProjects() {
   };
 }
 
-// High-Res 1080px Canvas Renderer (used for both Preview Modal & PNG Download)
+// Generate Procedural Film Grain Pattern for High-Res Export
+function createGrainPattern(ctx, opacity) {
+  const tile = document.createElement("canvas");
+  tile.width = 180;
+  tile.height = 180;
+  const tCtx = tile.getContext("2d");
+  const imgData = tCtx.createImageData(tile.width, tile.height);
+  const data = imgData.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const v = Math.random() * 255;
+    data[i] = v;
+    data[i + 1] = v;
+    data[i + 2] = v;
+    data[i + 3] = Math.round(opacity * 0.45);
+  }
+
+  tCtx.putImageData(imgData, 0, 0);
+  return ctx.createPattern(tile, "repeat");
+}
+
+// High-Res 1080px Canvas Renderer (used for Preview Modal & Export PNG)
 async function renderHighResDataURL() {
   await document.fonts.ready;
   const { width, height } = RATIOS[state.ratio];
@@ -795,7 +801,14 @@ async function renderHighResDataURL() {
   } else {
     const maxDim = Math.max(width, height);
     bg.blobs.forEach((b) => {
-      const grad = ctx.createRadialGradient(b.x * width, b.y * height, 0, b.x * width, b.y * height, b.r * maxDim);
+      const grad = ctx.createRadialGradient(
+        b.x * width,
+        b.y * height,
+        0,
+        b.x * width,
+        b.y * height,
+        b.r * maxDim
+      );
       grad.addColorStop(0, b.color);
       grad.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = grad;
@@ -805,14 +818,28 @@ async function renderHighResDataURL() {
 
   // 2. Moody Vignette
   if (state.vignette > 0) {
-    const vig = ctx.createRadialGradient(width / 2, height / 2, width * 0.2, width / 2, height / 2, Math.max(width, height) * 0.72);
+    const vig = ctx.createRadialGradient(
+      width / 2,
+      height / 2,
+      width * 0.2,
+      width / 2,
+      height / 2,
+      Math.max(width, height) * 0.72
+    );
     vig.addColorStop(0, "rgba(0,0,0,0)");
     vig.addColorStop(1, `rgba(0,0,0,${state.vignette / 100})`);
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, width, height);
   }
 
-  // 3. Border Frame
+  // 3. Film Grain Texture
+  if (state.grain > 0) {
+    const pattern = createGrainPattern(ctx, state.grain);
+    ctx.fillStyle = pattern;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  // 4. Border Frame
   if (state.frame !== "none" && state.layers.frame) {
     ctx.save();
     ctx.strokeStyle = "rgba(255,255,255,0.22)";
@@ -824,7 +851,7 @@ async function renderHighResDataURL() {
     ctx.restore();
   }
 
-  // 4. Typography
+  // 5. Typography
   ctx.save();
   ctx.globalAlpha = state.opacity / 100;
   ctx.fillStyle = state.textColor;
@@ -839,7 +866,8 @@ async function renderHighResDataURL() {
   const scaledSize = Math.round(state.fontSize * 1.5);
   const lineHeight = Math.round(scaledSize * state.lineHeight);
   const paddingX = 120;
-  const anchorX = state.align === "left" ? paddingX : state.align === "right" ? width - paddingX : width / 2;
+  const anchorX =
+    state.align === "left" ? paddingX : state.align === "right" ? width - paddingX : width / 2;
 
   ctx.font = `400 ${scaledSize}px ${state.font}`;
   const lines = state.layers.quote ? state.quote.split("\n") : [];
@@ -847,7 +875,8 @@ async function renderHighResDataURL() {
     (state.ornament && state.layers.ornament ? 46 : 0) +
     lines.length * lineHeight +
     (state.script && state.layers.script ? scaledSize * 1.3 : 0) +
-    (state.author ? 55 : 0);
+    (state.divider !== "none" ? 32 : 0) +
+    (state.author ? 45 : 0);
 
   let y = (height - totalHeight) / 2;
 
@@ -870,10 +899,36 @@ async function renderHighResDataURL() {
     y += Math.round(scaledSize * 1.35);
   }
 
+  if (state.divider !== "none") {
+    y += 18;
+    ctx.save();
+    ctx.globalAlpha = (state.opacity / 100) * 0.45;
+    if (state.divider === "dots") {
+      ctx.fillStyle = state.textColor;
+      ctx.font = "22px serif";
+      ctx.fillText("• • •", anchorX, y - 8);
+    } else {
+      ctx.strokeStyle = state.textColor;
+      ctx.lineWidth = 2;
+      const lineStartX =
+        state.align === "left"
+          ? paddingX
+          : state.align === "right"
+          ? width - paddingX - 80
+          : width / 2 - 40;
+      ctx.beginPath();
+      ctx.moveTo(lineStartX, y);
+      ctx.lineTo(lineStartX + 80, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    y += 16;
+  }
+
   if (state.author.trim()) {
     ctx.fillStyle = state.textColor;
     ctx.font = "500 22px 'Plus Jakarta Sans', sans-serif";
-    ctx.fillText(`— ${state.author.toUpperCase()}`, anchorX, y + 24);
+    ctx.fillText(`— ${state.author.toUpperCase()}`, anchorX, y + 16);
   }
   ctx.restore();
 
