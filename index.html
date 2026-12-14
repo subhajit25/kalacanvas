@@ -21,3 +21,391 @@
     <div class="topbar-left">
       <div class="brand">
         <svg class="brand-feather" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+          <line x1="16" y1="8" x2="2" y2="22" />
+          <line x1="17.5" y1="15" x2="9" y2="15" />
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">KalaCanvas</span>
+          <span class="brand-tagline">Write. Design. Feel.</span>
+        </div>
+      </div>
+
+      <div class="topbar-divider"></div>
+
+      <!-- Separate Action & Aspect Ratio Buttons -->
+      <div class="top-actions">
+        <button type="button" class="top-pill-btn" id="newDesignBtn">+ New</button>
+        <button type="button" class="top-pill-btn" id="saveProjectBtn">Save</button>
+
+        <div class="topbar-divider"></div>
+
+        <div class="ratio-pills" id="ratioGroup">
+          <button type="button" class="ratio-btn active" data-ratio="1:1">1:1</button>
+          <button type="button" class="ratio-btn" data-ratio="4:5">4:5</button>
+          <button type="button" class="ratio-btn" data-ratio="9:16">9:16</button>
+        </div>
+
+        <button type="button" class="icon-only-btn" id="undoBtn" title="Undo" disabled>↶</button>
+        <button type="button" class="icon-only-btn" id="redoBtn" title="Redo" disabled>↷</button>
+
+        <button type="button" class="save-status-btn" id="saveStatus" title="Save & View Projects">☁ Saved</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="preview-btn" id="previewModalBtn">▶ Preview</button>
+      <button type="button" class="export-btn" id="exportBtn">↓ Export PNG</button>
+      <button type="button" class="avatar-circle" id="accountBtn" title="Account & Login">S</button>
+    </div>
+  </header>
+
+  <!-- Main 3-Pane Workspace -->
+  <div class="workspace">
+    <!-- Left Vertical Icon Rail -->
+    <nav class="left-rail" id="leftRail">
+      <button type="button" class="rail-tab active" data-tab="templates">
+        <span class="rail-icon">⊞</span>
+        <span>Templates</span>
+      </button>
+      <button type="button" class="rail-tab" data-tab="elements">
+        <span class="rail-icon">✧</span>
+        <span>Elements</span>
+      </button>
+      <button type="button" class="rail-tab" data-tab="text">
+        <span class="rail-icon">T</span>
+        <span>Text</span>
+      </button>
+      <button type="button" class="rail-tab" data-tab="background">
+        <span class="rail-icon">💧</span>
+        <span>Background</span>
+      </button>
+      <button type="button" class="rail-tab" data-tab="uploads">
+        <span class="rail-icon">☁</span>
+        <span>Uploads</span>
+      </button>
+      <button type="button" class="rail-tab" data-tab="projects">
+        <span class="rail-icon">❐</span>
+        <span>Projects</span>
+      </button>
+    </nav>
+
+    <!-- Left Expandable Drawer -->
+    <aside class="left-drawer" id="leftDrawer">
+      <!-- TAB: TEMPLATES -->
+      <div class="drawer-pane active" id="pane-templates">
+        <div class="search-box">
+          <span>🔍</span>
+          <input type="text" id="templateSearch" placeholder="Search templates..." />
+        </div>
+
+        <div class="pill-row" id="categoryPills">
+          <button type="button" class="cat-pill active" data-cat="All">All</button>
+          <button type="button" class="cat-pill" data-cat="Sad Poetry">Sad Poetry</button>
+          <button type="button" class="cat-pill" data-cat="Love">Love</button>
+          <button type="button" class="cat-pill" data-cat="Motivation">Motivation</button>
+          <button type="button" class="cat-pill" data-cat="Shayari">Shayari</button>
+        </div>
+
+        <div class="template-grid" id="templateGrid"></div>
+      </div>
+
+      <!-- TAB: ELEMENTS -->
+      <div class="drawer-pane" id="pane-elements">
+        <h3 class="drawer-title">Editorial Ornaments</h3>
+        <div class="element-grid" id="ornamentGrid">
+          <button type="button" class="elem-chip" data-ornament="">None</button>
+          <button type="button" class="elem-chip active" data-ornament="✦">✦</button>
+          <button type="button" class="elem-chip" data-ornament="❖">❖</button>
+          <button type="button" class="elem-chip" data-ornament="❦">❦</button>
+          <button type="button" class="elem-chip" data-ornament="— ✦ —">— ✦ —</button>
+          <button type="button" class="elem-chip" data-ornament="☾">☾</button>
+        </div>
+
+        <h3 class="drawer-title">Divider Style</h3>
+        <div class="element-grid" id="dividerGrid">
+          <button type="button" class="elem-chip" data-divider="line">Thin Line</button>
+          <button type="button" class="elem-chip" data-divider="dots">• • •</button>
+          <button type="button" class="elem-chip active" data-divider="none">Hidden</button>
+        </div>
+
+        <h3 class="drawer-title">Poster Frame</h3>
+        <div class="element-grid" id="frameGrid">
+          <button type="button" class="elem-chip" data-frame="none">No Frame</button>
+          <button type="button" class="elem-chip active" data-frame="hairline">Hairline</button>
+          <button type="button" class="elem-chip" data-frame="double">Double Border</button>
+        </div>
+      </div>
+
+      <!-- TAB: TEXT -->
+      <div class="drawer-pane" id="pane-text">
+        <h3 class="drawer-title">Main Verse / Quote</h3>
+        <textarea id="quoteInput" rows="4" placeholder="Write your poetry or quote...">Some people
+stay in your heart...</textarea>
+
+        <h3 class="drawer-title">Signature Script Word (Optional)</h3>
+        <input type="text" id="scriptInput" value="forever." placeholder="e.g., forever." />
+
+        <h3 class="drawer-title">Author / Pen Name</h3>
+        <input type="text" id="authorInput" value="" placeholder="e.g., Mirza Ghalib, Rumi..." />
+      </div>
+
+      <!-- TAB: BACKGROUND -->
+      <div class="drawer-pane" id="pane-background">
+        <h3 class="drawer-title">Atmospheric Mesh Scenes</h3>
+        <div class="bg-preset-grid" id="bgPresetGrid"></div>
+      </div>
+
+      <!-- TAB: UPLOADS -->
+      <div class="drawer-pane" id="pane-uploads">
+        <h3 class="drawer-title">Upload Custom Photo</h3>
+        <label class="upload-dropzone" for="imageUploadInput">
+          <span class="upload-icon">☁</span>
+          <strong>Click to upload background image</strong>
+          <small>Supports JPG, PNG, WebP</small>
+          <input type="file" id="imageUploadInput" accept="image/*" hidden />
+        </label>
+        <button type="button" class="secondary-full-btn hidden" id="removeUploadedImgBtn">
+          Remove Uploaded Photo
+        </button>
+      </div>
+
+      <!-- TAB: PROJECTS -->
+      <div class="drawer-pane" id="pane-projects">
+        <div class="projects-header">
+          <h3 class="drawer-title">Saved Designs</h3>
+          <button type="button" class="mini-accent-btn" id="quickSaveBtn">+ Save Current</button>
+        </div>
+        <div class="saved-list" id="savedProjectsList"></div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive Canvas Stage -->
+    <main class="canvas-stage" id="canvasStage">
+      <div class="canvas-viewport" id="canvasViewport">
+        <article class="poster ratio-1-1" id="posterCanvas">
+          <div class="poster-bg" id="posterBg"></div>
+          <img class="poster-photo hidden" id="posterPhoto" alt="" />
+          <div class="poster-vignette" id="posterVignette"></div>
+          <div class="poster-grain" id="posterGrain"></div>
+          <div class="poster-frame" id="posterFrame"></div>
+
+          <!-- Selectable Text Bounding Box -->
+          <div class="text-bounding-box selected" id="textBoundingBox">
+            <span class="handle tl"></span>
+            <span class="handle tr"></span>
+            <span class="handle bl"></span>
+            <span class="handle br"></span>
+
+            <div class="poster-ornament" id="previewOrnament">✦</div>
+            <div class="poster-quote" id="previewQuote"></div>
+            <div class="poster-script" id="previewScript"></div>
+            <div class="poster-divider" id="previewDivider"></div>
+            <div class="poster-author" id="previewAuthor"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Bottom Canvas Footer Bar -->
+      <div class="stage-footer">
+        <button type="button" class="footer-pill" id="resetViewBtn">⟲ Reset View</button>
+        <div class="zoom-controls">
+          <span class="page-label" id="dimensionLabel">1080 × 1080</span>
+          <button type="button" id="zoomOutBtn">−</button>
+          <input type="range" id="zoomSlider" min="40" max="115" value="85" />
+          <button type="button" id="zoomInBtn">+</button>
+          <span id="zoomPercent">85%</span>
+        </div>
+        <button type="button" class="footer-pill" id="fitScreenBtn">⛶ Fit</button>
+      </div>
+    </main>
+
+    <!-- Right Inspector Panel -->
+    <aside class="right-inspector">
+      <div class="inspector-tabs" id="inspectorTabs">
+        <button type="button" class="insp-tab active" data-insp="style">Style</button>
+        <button type="button" class="insp-tab" data-insp="layers">Layers</button>
+        <button type="button" class="insp-tab" data-insp="effects">Effects</button>
+      </div>
+
+      <!-- INSPECTOR: STYLE -->
+      <div class="insp-pane active" id="insp-style">
+        <div class="field-block">
+          <label for="fontFamilySelect">Font Family</label>
+          <select id="fontFamilySelect">
+            <option value="'Playfair Display', serif">Playfair Display</option>
+            <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+            <option value="'Tiro Devanagari Hindi', serif">Tiro Devanagari (Shayari)</option>
+            <option value="'Cinzel', serif">Cinzel Editorial</option>
+            <option value="'Plus Jakarta Sans', sans-serif">Plus Jakarta Sans</option>
+          </select>
+        </div>
+
+        <div class="field-block">
+          <label>Font Size</label>
+          <div class="stepper-row">
+            <div class="stepper-display"><span id="fontSizeReadout">44px</span></div>
+            <button type="button" class="step-btn" id="fontDownBtn">−</button>
+            <button type="button" class="step-btn" id="fontUpBtn">+</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label>Text Color</label>
+          <div class="swatch-row" id="textColorSwatches">
+            <button type="button" class="color-dot active" data-color="#F5ECE9" style="background:#F5ECE9"></button>
+            <button type="button" class="color-dot" data-color="#E8B4A6" style="background:#E8B4A6"></button>
+            <button type="button" class="color-dot" data-color="#E5C890" style="background:#E5C890"></button>
+            <button type="button" class="color-dot" data-color="#B9C7D6" style="background:#B9C7D6"></button>
+            <button type="button" class="color-dot" data-color="#1E1A1A" style="background:#1E1A1A"></button>
+            <label class="color-wheel-btn" title="Custom Color">
+              <input type="color" id="customTextColor" value="#F5ECE9" />
+            </label>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label>Alignment</label>
+          <div class="align-grid" id="alignButtons">
+            <button type="button" class="align-btn" data-align="left" title="Align Left">≡</button>
+            <button type="button" class="align-btn active" data-align="center" title="Align Center">≣</button>
+            <button type="button" class="align-btn" data-align="right" title="Align Right">≢</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label>Line Height</label>
+          <div class="stepper-row">
+            <div class="stepper-display"><span id="lineHeightReadout">1.35</span></div>
+            <button type="button" class="step-btn" id="lhDownBtn">−</button>
+            <button type="button" class="step-btn" id="lhUpBtn">+</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label>Letter Spacing</label>
+          <div class="stepper-row">
+            <div class="stepper-display"><span id="letterSpacingReadout">0px</span></div>
+            <button type="button" class="step-btn" id="lsDownBtn">−</button>
+            <button type="button" class="step-btn" id="lsUpBtn">+</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <div class="label-between">
+            <label for="opacitySlider">Opacity</label>
+            <span id="opacityReadout">100%</span>
+          </div>
+          <input type="range" id="opacitySlider" min="25" max="100" value="100" />
+        </div>
+
+        <div class="field-block">
+          <label>Background Quick Swatches</label>
+          <div class="swatch-row" id="quickBgSwatches"></div>
+        </div>
+      </div>
+
+      <!-- INSPECTOR: LAYERS -->
+      <div class="insp-pane" id="insp-layers">
+        <div class="layer-list" id="layerList">
+          <div class="layer-item">
+            <span>✦ Ornament</span>
+            <input type="checkbox" data-layer="ornament" checked />
+          </div>
+          <div class="layer-item">
+            <span>T Main Verse</span>
+            <input type="checkbox" data-layer="quote" checked />
+          </div>
+          <div class="layer-item">
+            <span>✎ Script Accent</span>
+            <input type="checkbox" data-layer="script" checked />
+          </div>
+          <div class="layer-item">
+            <span>□ Border Frame</span>
+            <input type="checkbox" data-layer="frame" checked />
+          </div>
+        </div>
+      </div>
+
+      <!-- INSPECTOR: EFFECTS -->
+      <div class="insp-pane" id="insp-effects">
+        <div class="field-block">
+          <div class="label-between">
+            <label for="grainSlider">Film Grain Texture</label>
+            <span id="grainReadout">22%</span>
+          </div>
+          <input type="range" id="grainSlider" min="0" max="50" value="22" />
+        </div>
+
+        <div class="field-block">
+          <div class="label-between">
+            <label for="vignetteSlider">Moody Vignette</label>
+            <span id="vignetteReadout">45%</span>
+          </div>
+          <input type="range" id="vignetteSlider" min="0" max="85" value="45" />
+        </div>
+
+        <div class="field-block">
+          <label class="toggle-line">
+            <span>Text Drop Shadow</span>
+            <input type="checkbox" id="textShadowToggle" checked />
+          </label>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Full-Screen Preview Modal -->
+  <div class="modal-backdrop hidden" id="previewModal">
+    <div class="modal-card">
+      <button type="button" class="close-modal-btn" id="closeModalBtn">✕ Close Preview</button>
+      <img id="modalPreviewImage" alt="Poster Preview" />
+    </div>
+  </div>
+
+  <!-- Account & Login Modal -->
+  <div class="modal-backdrop hidden" id="accountModal">
+    <div class="account-card">
+      <div class="account-header">
+        <h3>KalaCanvas Account</h3>
+        <button type="button" class="icon-only-btn" id="closeAccountBtn">✕</button>
+      </div>
+
+      <!-- Signed-Out View -->
+      <form id="loginForm" class="account-body">
+        <p class="account-sub">Sign in to personalize your studio and keep track of your designs.</p>
+        <div class="field-block">
+          <label for="userNameInput">Full Name</label>
+          <input type="text" id="userNameInput" placeholder="e.g., Subhajit Neogi" required />
+        </div>
+        <div class="field-block">
+          <label for="userEmailInput">Email Address</label>
+          <input type="email" id="userEmailInput" placeholder="e.g., subhajit@gmail.com" required />
+        </div>
+        <button type="submit" class="export-btn full-width-btn">Sign In</button>
+      </form>
+
+      <!-- Signed-In Profile View -->
+      <div id="profileView" class="account-body hidden">
+        <div class="profile-summary">
+          <div class="profile-avatar-lg" id="profileAvatarLg">S</div>
+          <div>
+            <strong id="profileNameDisplay">Subhajit</strong>
+            <p id="profileEmailDisplay" class="account-sub">Guest Account</p>
+          </div>
+        </div>
+        <div class="profile-stat">
+          <span>Saved Posters in Studio</span>
+          <strong id="savedCountDisplay">0</strong>
+        </div>
+        <button type="button" class="secondary-full-btn" id="logoutBtn">Sign Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offscreen High-Res 1080px Export Canvas -->
+  <canvas id="exportCanvas" hidden></canvas>
+
+  <script src="script.js"></script>
+</body>
+</html>
